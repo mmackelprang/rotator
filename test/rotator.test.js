@@ -1,0 +1,31 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const R = require('../rotator.js');
+
+const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
+
+test('symmetryOrder: 90 -> 4, 72 -> 5, 144 -> 5', () => {
+  assert.strictEqual(R.symmetryOrder(90), 4);
+  assert.strictEqual(R.symmetryOrder(72), 5);
+  assert.strictEqual(R.symmetryOrder(144), 5);
+});
+
+test('symmetryOrder: multiples of 360 collapse to 1', () => {
+  assert.strictEqual(R.symmetryOrder(0), 1);
+  assert.strictEqual(R.symmetryOrder(360), 1);
+});
+
+test('spiralPoints: 90deg/turns1/growth1 traces a unit square spiral', () => {
+  const pts = R.spiralPoints({ angle: 90, turns: 1, growth: 1 });
+  assert.strictEqual(pts.length, 5); // N=4 segments -> 5 points
+  assert.ok(near(pts[0].x, 0) && near(pts[0].y, 0));
+  assert.ok(near(pts[1].x, 1) && near(pts[1].y, 0));
+  assert.ok(near(pts[2].x, 1) && near(pts[2].y, 2));
+  assert.ok(near(pts[3].x, -2) && near(pts[3].y, 2));
+  assert.ok(near(pts[4].x, -2) && near(pts[4].y, -2));
+});
+
+test('spiralPoints: caps segment count at 2000', () => {
+  const pts = R.spiralPoints({ angle: 73, turns: 10, growth: 1 }); // k=360 -> wants 3600
+  assert.strictEqual(pts.length, 2001);
+});
