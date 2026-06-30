@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotating Spiral SVG</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; display: flex; min-height: 100vh; }
+  #controls { width: 260px; padding: 20px; background: #f4f4f6; box-sizing: border-box; }
+  #controls label { display: block; margin: 14px 0 4px; font-size: 13px; font-weight: 600; }
+  #controls input[type=number], #controls input[type=range] { width: 100%; }
+  #controls .val { float: right; font-weight: 400; color: #666; }
+  #stage { flex: 1; display: flex; align-items: center; justify-content: center; background: #ddd; }
+  #preview { width: 80vmin; height: 80vmin; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+  #preview svg { width: 100%; height: 100%; display: block; }
+  button { margin-top: 18px; width: 100%; padding: 10px; font-size: 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div id="controls">
+    <h2>Rotating Spiral</h2>
+    <label>Angle (degrees)</label>
+    <input id="angle" type="number" value="89" step="0.5" min="0" max="360">
+    <label>Turns <span class="val" id="turnsVal">10</span></label>
+    <input id="turns" type="range" min="1" max="60" value="10" step="1">
+    <label>Growth <span class="val" id="growthVal">1.0</span></label>
+    <input id="growth" type="range" min="0.1" max="3" value="1" step="0.1">
+    <label>Hue <span class="val" id="hueVal">210</span></label>
+    <input id="hue" type="range" min="0" max="360" value="210" step="1">
+    <label><input id="rainbow" type="checkbox"> Rainbow</label>
+    <label><input id="background" type="checkbox"> Dark background</label>
+    <button id="download">Download SVG</button>
+  </div>
+  <div id="stage"><div id="preview"></div></div>
+
+  <script src="rotator.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function params() {
+      return {
+        angle: parseFloat($('angle').value) || 0,
+        turns: parseInt($('turns').value, 10),
+        growth: parseFloat($('growth').value),
+        hue: parseInt($('hue').value, 10),
+        rainbow: $('rainbow').checked,
+        strokeWidth: 2,
+        background: $('background').checked ? '#111418' : 'transparent',
+      };
+    }
+    let currentSvg = '';
+    function render() {
+      $('turnsVal').textContent = $('turns').value;
+      $('growthVal').textContent = parseFloat($('growth').value).toFixed(1);
+      $('hueVal').textContent = $('hue').value;
+      currentSvg = generateSvg(params());
+      $('preview').innerHTML = currentSvg;
+    }
+    function download() {
+      const blob = new Blob([currentSvg], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'rotator.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    ['angle', 'turns', 'growth', 'hue', 'rainbow', 'background']
+      .forEach((id) => $(id).addEventListener('input', render));
+    $('download').addEventListener('click', download);
+    render();
+  </script>
+</body>
+</html>
