@@ -52,3 +52,34 @@ test('fitPoints: degenerate single point lands at center, no NaN', () => {
   assert.ok(fitted.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
   assert.ok(Math.abs(fitted[0].x - 384) < 1e-6 && Math.abs(fitted[0].y - 384) < 1e-6);
 });
+
+test('buildSvg: single-path mode has 8in header and one path', () => {
+  const fitted = R.fitPoints(R.spiralPoints({ angle: 90, turns: 1, growth: 1 }));
+  const svg = R.buildSvg(fitted, { rainbow: false, hue: 210 });
+  assert.ok(svg.includes('width="8in" height="8in" viewBox="0 0 768 768"'));
+  assert.ok(svg.includes('<path'));
+  assert.ok(svg.includes(' d="M'));
+  assert.ok(!svg.includes('<line'));
+  assert.ok(svg.trim().endsWith('</svg>'));
+});
+
+test('buildSvg: rainbow mode emits per-segment lines with varying hue', () => {
+  const fitted = R.fitPoints(R.spiralPoints({ angle: 72, turns: 1, growth: 1 }));
+  const svg = R.buildSvg(fitted, { rainbow: true, hue: 0 });
+  const lineCount = (svg.match(/<line/g) || []).length;
+  assert.strictEqual(lineCount, fitted.length - 1); // one line per segment
+  assert.ok((svg.match(/hsl\(/g) || []).length >= 2);
+});
+
+test('buildSvg: non-transparent background prepends a rect', () => {
+  const fitted = R.fitPoints(R.spiralPoints({ angle: 90, turns: 1, growth: 1 }));
+  const svg = R.buildSvg(fitted, { background: '#111111' });
+  assert.ok(svg.includes('<rect'));
+  assert.ok(svg.includes('#111111'));
+});
+
+test('generateSvg: composes pipeline end to end', () => {
+  const svg = R.generateSvg({ angle: 72, turns: 6, growth: 1, rainbow: false, hue: 200 });
+  assert.ok(svg.includes('viewBox="0 0 768 768"'));
+  assert.ok(svg.includes('<path'));
+});
