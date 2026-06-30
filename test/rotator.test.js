@@ -29,3 +29,26 @@ test('spiralPoints: caps segment count at 2000', () => {
   const pts = R.spiralPoints({ angle: 73, turns: 10, growth: 1 }); // k=360 -> wants 3600
   assert.strictEqual(pts.length, 2001);
 });
+
+test('fitPoints: scales and centers a 10x10 square into the 768 box', () => {
+  const fitted = R.fitPoints([
+    { x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 },
+  ]);
+  const xs = fitted.map(p => p.x), ys = fitted.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  // 6% margin of 768 = 46.08 on each side; figure spans 768-2*46.08 = 675.84
+  assert.ok(Math.abs(minX - 46.08) < 1e-6);
+  assert.ok(Math.abs(maxX - (768 - 46.08)) < 1e-6);
+  assert.ok(Math.abs(minY - 46.08) < 1e-6);
+  assert.ok(Math.abs(maxY - (768 - 46.08)) < 1e-6);
+  // centered
+  assert.ok(Math.abs((minX + maxX) / 2 - 384) < 1e-6);
+  assert.ok(Math.abs((minY + maxY) / 2 - 384) < 1e-6);
+});
+
+test('fitPoints: degenerate single point lands at center, no NaN', () => {
+  const fitted = R.fitPoints([{ x: 5, y: 5 }, { x: 5, y: 5 }]);
+  assert.ok(fitted.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
+  assert.ok(Math.abs(fitted[0].x - 384) < 1e-6 && Math.abs(fitted[0].y - 384) < 1e-6);
+});

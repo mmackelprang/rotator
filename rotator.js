@@ -26,6 +26,24 @@ function spiralPoints({ angle, turns, growth }) {
   return pts;
 }
 
+function fitPoints(points, opts = {}) {
+  const size = opts.size || 768;
+  const marginFrac = opts.marginFrac != null ? opts.marginFrac : 0.06;
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const w = maxX - minX, h = maxY - minY;
+  const usable = size * (1 - 2 * marginFrac);
+  const span = Math.max(w, h);
+  const scale = span > 0 ? usable / span : 1;
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const half = size / 2;
+  return points.map(p => ({
+    x: half + (p.x - cx) * scale,
+    y: half + (p.y - cy) * scale,
+  }));
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { gcd, symmetryOrder, spiralPoints };
+  module.exports = { gcd, symmetryOrder, spiralPoints, fitPoints };
 }
